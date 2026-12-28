@@ -1,0 +1,13 @@
+{% extends 'notes/base.html' %}
+{% block content %}
+<div class="sheet py-5">
+  <h1>Ask questions from your PDF notes</h1>
+  <p class="fs-5">Upload your notes to get answers, a summary and a quiz.</p>
+  {% if user.is_authenticated %}
+    <p>Welcome, {{ user.username }}!</p>
+    <a class="btn-blue" href="{% url 'dashboard' %}">Open My Notes</a>
+  {% else %}
+    <a class="btn-blue" href="{% url 'signup' %}">Create account</a>
+  {% endif %}
+</div>
+{% endblock %}

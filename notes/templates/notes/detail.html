@@ -1,0 +1,59 @@
+{% extends 'notes/base.html' %}
+{% block content %}
+<div class="sheet">
+  <h1>{{ note.title }}</h1>
+  <form class="d-flex gap-2 mb-3" onsubmit="wait()">
+    <input type="text" name="q" placeholder="Ask a question" required>
+    <button>Search</button>
+  </form>
+  <form class="d-flex gap-2" onsubmit="wait()">
+    <button name="summary" value="1">Summary</button>
+    <button name="quiz" value="1">Quiz</button>
+  </form>
+  <div id="wait" class="mt-3" hidden>Please wait...</div>
+</div>
+
+{% if answer %}
+  <div class="sheet"><h4>Answer</h4>{{ answer|linebreaksbr }}</div>
+{% endif %}
+
+{% if quiz %}
+  {% for q in quiz %}
+    <div class="sheet question" data-answer="{{ q.answer }}">
+      <p><b>{{ forloop.counter }}. {{ q.question }}</b></p>
+      {% for option in q.options %}
+        <label class="d-block p-2 rounded"><input type="radio" name="q{{ forloop.parentloop.counter }}" value="{{ forloop.counter0 }}"> {{ option }}</label>
+      {% endfor %}
+      <p class="result fw-bold mt-2"></p>
+    </div>
+  {% endfor %}
+  <button type="button" onclick="checkQuiz()">Submit</button>
+  <h3 id="score" class="mt-3"></h3>
+{% endif %}
+
+<details class="mt-4">
+  <summary>Show text from notes ({{ chunks|length }} chunks)</summary>
+  {% for chunk in chunks %}<div class="sheet mt-3">{{ chunk }}</div>{% endfor %}
+</details>
+
+<script>
+function wait() { document.getElementById('wait').hidden = false; }
+
+function checkQuiz() {
+  let right = 0, wrong = 0, skipped = 0;
+  document.querySelectorAll('.question').forEach(div => {
+    const picked = div.querySelector('input:checked');
+    const labels = div.querySelectorAll('label');
+    const correct = div.dataset.answer;
+    labels.forEach(l => l.classList.remove('bg-success-subtle', 'bg-danger-subtle'));
+    if (!picked) skipped++;
+    else if (picked.value === correct) right++;
+    else { wrong++; picked.parentElement.classList.add('bg-danger-subtle'); }
+    labels[correct].classList.add('bg-success-subtle');
+    div.querySelector('.result').textContent = 'Correct answer: ' + labels[correct].textContent.trim();
+  });
+  document.getElementById('score').textContent =
+    `Right: ${right} | Wrong: ${wrong} | Skipped: ${skipped}`;
+}
+</script>
+{% endblock %}
